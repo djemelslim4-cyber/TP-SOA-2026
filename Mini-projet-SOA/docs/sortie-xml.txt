@@ -1,0 +1,65 @@
+========== 1. VALIDATION XML / XSD ==========
+[OK]     /banque-sang.xml est valide par rapport à banque-sang.xsd
+[ERREUR] /banque-sang-invalide.xml est invalide (8 erreurs) :
+         - ligne 18 : cvc-pattern-valid: Value '1234A' is not facet-valid with respect to pattern '\d{8}' for type 'cinType'.
+         - ligne 18 : cvc-attribute.3: The value '1234A' of attribute 'cin' on element 'donneur' is not valid with respect to its type, 'cinType'.
+         - ligne 23 : cvc-minInclusive-valid: Value '45' is not facet-valid with respect to minInclusive '50.0' for type 'poidsType'.
+         - ligne 23 : cvc-type.3.1.3: The value '45' of element 'poids' is not valid.
+         - ligne 34 : cvc-enumeration-valid: Value 'C+' is not facet-valid with respect to enumeration '[A+, A-, B+, B-, AB+, AB-, O+, O-]'. It must be a value from the enumeration.
+         - ligne 34 : cvc-type.3.1.3: The value 'C+' of element 'groupeSanguin' is not valid.
+         - ligne 75 : cvc-enumeration-valid: Value 'C+' is not facet-valid with respect to enumeration '[A+, A-, B+, B-, AB+, AB-, O+, O-]'. It must be a value from the enumeration.
+         - ligne 75 : cvc-type.3.1.3: The value 'C+' of element 'groupeSanguin' is not valid.
+
+========== 2. INTERROGATION XPATH ==========
+
+Q1 - Noms de tous les donneurs
+   XPath : /banqueSang/donneurs/donneur  puis  concat(nom, ' ', prenom)
+   -> Ben Salah Amine
+   -> Trabelsi Sarra
+   -> Kammoun Youssef
+   -> Jmal Rim
+   -> Ellouze Mehdi
+
+Q2 - Donneurs actifs de groupe O- (donneurs universels)
+   XPath : //donneur[groupeSanguin='O-' and @statut='actif']/nom
+   -> Ben Salah
+
+Q3 - Nombre de poches disponibles
+   XPath : count(//poche[@statut='disponible'])
+   -> 3
+
+Q4 - Volume total disponible (ml)
+   XPath : sum(//poche[@statut='disponible']/volume)
+   -> 1000
+
+Q5 - Poches du donneur D001
+   XPath : //poche[@donneurRef='D001']/@id
+   -> P001
+   -> P005
+
+Q6 - Donneur de la poche P003 (jointure IDREF -> ID)
+   XPath : string(//donneur[@id = //poche[@id='P003']/@donneurRef]/nom)
+   -> Kammoun
+
+Q7 - Hôpitaux ayant une demande vitale en attente
+   XPath : //demande[@urgence='vitale' and @etat='en_attente']/hopital
+   -> CHU Habib Bourguiba
+
+Q8 - Demandes provenant d'un CHU (contains)
+   XPath : //demande[contains(hopital,'CHU')]/hopital
+   -> CHU Habib Bourguiba
+   -> CHU Hédi Chaker
+
+Q9 - Donneurs de plus de 80 kg
+   XPath : //donneur[poids > 80]/prenom
+   -> Youssef
+   -> Mehdi
+
+Q10 - Identifiant de la dernière poche
+   XPath : string(//poches/poche[last()]/@id)
+   -> P005
+
+Q11 - Donneurs joignables par e-mail
+   XPath : //donneur[contact/email]/contact/email
+   -> sarra.trabelsi@mail.tn
+   -> mehdi.ellouze@mail.tn
